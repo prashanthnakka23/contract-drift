@@ -1,0 +1,78 @@
+# Contract for the learner_events dataset.
+#
+# This records what the *consumer* depends on, not the producer's full schema.
+# The upstream table has roughly forty columns; this lists the nine that, if they
+# change, make downstream output wrong. Everything else can churn freely.
+#
+# The expected_null_rate values are not aspirations. They are what the dataset
+# actually looks like on a normal day, measured before this file was written.
+# Declaring 0.0 for a column that is routinely 12% null produces a check that
+# fires every run until somebody deletes it.
+
+dataset: learner_events
+owner_upstream: data-platform
+
+primary_key: [event_id]
+timestamp_column: event_ts
+freshness_hours: 26          # daily batch, plus a two-hour grace for a late DAG
+
+# Generous. Weekday traffic on a learning product moves 20% between a Monday in
+# term time and a Monday in the holidays, and the baseline is seasonal anyway.
+row_count_tolerance: 0.30
+
+# Opt-in, and short on purpose. Watching every numeric column produces a wall of
+# suspect findings that nobody reads by week three.
+watch_distribution: [duration_seconds]
+
+columns:
+  - name: event_id
+    type: str
+    nullable: false
+
+  - name: learner_id
+    type: int
+    nullable: false
+
+  - name: event_ts
+    type: timestamp
+    nullable: false
+
+  - name: event_type
+    type: str
+    nullable: false
+    # A closed set, so an unknown value here is BREAKING rather than suspect:
+    # every downstream CASE statement would silently drop it.
+    allowed: [view, start, complete, quiz_attempt, bookmark]
+
+  - name: course_id
+    type: str
+    nullable: false
+
+  - name: duration_seconds
+    type: float
+    nullable: true
+    min: 0
+    # Four hours. A single event longer than that has historically meant a
+    # session that was never closed, not a learner who studied all afternoon.
+    max: 14400
+    expected_null_rate: 0.08
+
+  - name: device
+    type: str
+    nullable: true
+    expected_null_rate: 0.03
+
+  - name: score_pct
+    type: float
+    nullable: true
+    min: 0
+    max: 100
+    # Only quiz_attempt rows carry a score, and they are a minority of events.
+    # This is the column where a naive zero-null contract would be loudest and
+    # most useless.
+    expected_null_rate: 0.71
+
+  - name: region
+    type: str
+    nullable: true
+    expected_null_rate: 0.01
