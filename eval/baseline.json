@@ -1,0 +1,11 @@
+{
+  "detection_rate": 1.0,
+  "severity_correct_rate": 1.0,
+  "clean_batches": 10,
+  "clean_batches_with_findings": 0,
+  "false_positives_per_clean_batch": 0.0,
+  "extra_findings_per_defect": 0.2143,
+  "benign_cases": 5,
+  "benign_pipeline_stops": 0,
+  "benign_findings_total": 1
+}
