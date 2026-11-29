@@ -1,0 +1,11 @@
+# Nothing. On purpose.
+#
+# This runs inside an Airflow worker image owned by another team, where adding a
+# dependency means a ticket, a rebuild and a window. A quality gate that cannot
+# be installed does not get installed, and the YAML parser in drift/contract.py
+# exists for exactly that reason rather than because PyYAML is hard.
+#
+# CI asserts this: ci.yml fails if anything in drift/ imports outside the
+# standard library, so the claim cannot quietly stop being true.
+#
+# Dev tooling lives in requirements-dev.txt and is not needed to run the check.
